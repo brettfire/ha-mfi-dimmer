@@ -1,0 +1,13 @@
+{
+  "domain": "mfi_dimmer",
+  "name": "Ubiquiti mFi In-Wall Dimmer",
+  "codeowners": ["@brettfire"],
+  "config_flow": true,
+  "documentation": "https://github.com/brettfire/ha-mfi-dimmer",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/brettfire/ha-mfi-dimmer/issues",
+  "loggers": ["asyncssh"],
+  "requirements": ["asyncssh>=2.24.1"],
+  "version": "1.0.0"
+}

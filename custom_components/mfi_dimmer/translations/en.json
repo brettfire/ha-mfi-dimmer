@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the mFi dimmer",
+        "description": "Enter the switch's own address and login. If you are asked again later, the password was changed or the switch was factory reset.",
+        "data": {
+          "host": "Address",
+          "username": "Username",
+          "password": "Password",
+          "port": "SSH port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the switch at that address.",
+      "invalid_auth": "The switch refused the username or password.",
+      "unsupported": "That device is not an mFi in-wall dimmer.",
+      "unknown": "Unexpected error. Check the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This switch is already set up.",
+      "reauth_successful": "The switch's login was updated.",
+      "reconfigure_successful": "The switch's settings were updated.",
+      "unique_id_mismatch": "That address belongs to a different switch."
+    }
+  }
+}
