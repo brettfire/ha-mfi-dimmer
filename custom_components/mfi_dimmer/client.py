@@ -119,6 +119,7 @@ class MfiClient:
         self._state: MfiState | None = None
         self._detail_due = 0.0
         self._wanted: bool | None = None
+        self._last_level = 0
         self._lock = asyncio.Lock()
 
     async def _connect(self) -> asyncssh.SSHClientConnection:
@@ -218,19 +219,25 @@ class MfiClient:
             self._state = parse_state(await self._run(_READ_QUICK), self._state)
         return self._state
 
-    async def _command(self, on: bool, level: int | None = None) -> MfiState:
+    async def _command(
+        self, on: bool, level: int | None = None, dimmable: bool | None = None
+    ) -> MfiState:
         """Run a command and return the new state without reading the level back."""
         known = self._state or await self.read()
         self._wanted = on
-        command = f"echo {int(on)} > /proc/power/output1"
-        if level is not None:
-            # Level first, so the light never flashes at the old brightness.
-            command = f"echo {level} > /proc/power/dimmer_value1 && {command}"
-        # Set before running, so a failed command also delays the next full read.
-        self._detail_due = time.monotonic() + DETAIL_INTERVAL
-        output = await self._run(f"{command} && {_READ_QUICK}")
+        steps = []
+        if dimmable is not None:
+            known = replace(known, dimmable=dimmable)
+            mode = "dimmer" if dimmable else "switch"
+            steps.append(f"echo {mode} > /proc/power/dimmer_mode1")
         if level is not None:
             known = replace(known, level=level)
+            # Level first, so the light never flashes at the old brightness.
+            steps.append(f"echo {level} > /proc/power/dimmer_value1")
+        steps.append(f"echo {int(on)} > /proc/power/output1")
+        # Set before running, so a failed command also delays the next full read.
+        self._detail_due = time.monotonic() + DETAIL_INTERVAL
+        output = await self._run(" && ".join([*steps, _READ_QUICK]))
         self._state = parse_state(output, known)
         return self._state
 
@@ -243,6 +250,18 @@ class MfiClient:
     async def turn_off(self) -> MfiState:
         """Turn off and return the new state."""
         return await self._command(False)
+
+    async def set_dimmable(self, dimmable: bool) -> MfiState:
+        """Switch between dimmer and plain on/off mode, keeping the light as it was."""
+        known = self._state or await self.read()
+        # Writing the mode, even unchanged, turns the light off.
+        if known.dimmable == dimmable:
+            return known
+        if not dimmable:
+            self._last_level = known.level
+            return await self._command(known.is_on, dimmable=False)
+        # The switch forgets the level while in switch mode.
+        return await self._command(known.is_on, self._last_level or 100, dimmable=True)
 
     async def confirm(self) -> tuple[MfiState, bool]:
         """Repeat the last command if the switch undid it; tell whether it had to.

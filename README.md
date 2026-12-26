@@ -8,6 +8,7 @@ You get:
 
 - A light, with a brightness slider while the switch is in dimmer mode.
 - A power sensor, in watts.
+- A **Mode** setting on the device page, to change between dimming and plain on/off.
 
 Turning the light on or off outside Home Assistant shows up within a second or two.
 A brightness change can take about ten seconds.
@@ -33,6 +34,8 @@ enter the switch's address and login. The username is normally `ubnt`.
 
 ## Good to know
 
+- Only use dimmer mode with a light that can be dimmed. Use on/off mode for anything
+  else, such as a fan or an outlet. Changing the mode makes the light blink.
 - Give the switch a fixed address in your router. If the address or password changes,
   use **Reconfigure** on the integration.
 - Home Assistant stores the switch's password in its own configuration, so its backups

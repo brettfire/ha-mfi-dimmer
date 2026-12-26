@@ -15,7 +15,7 @@ from .client import MfiClient
 from .const import CONF_HOST_KEY
 from .coordinator import MfiConfigEntry, MfiCoordinator
 
-PLATFORMS = [Platform.LIGHT, Platform.SENSOR]
+PLATFORMS = [Platform.LIGHT, Platform.SELECT, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: MfiConfigEntry) -> bool:

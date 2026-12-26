@@ -24,5 +24,16 @@
       "reconfigure_successful": "The switch's settings were updated.",
       "unique_id_mismatch": "That address belongs to a different switch."
     }
+  },
+  "entity": {
+    "select": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "dimmer": "Dimmer",
+          "switch": "On/off only"
+        }
+      }
+    }
   }
 }

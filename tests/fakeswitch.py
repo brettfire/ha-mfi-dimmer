@@ -10,6 +10,15 @@ import asyncssh
 MAC = "0418d6000001"
 
 
+def _mode_side_effects(line):
+    """Any mode write turns the output off; switch mode also forgets the level."""
+    p = "/proc/power/"
+    for mode, extra in (("dimmer", ""), ("switch", f"echo 0 > {p}dimmer_value1; ")):
+        write = f"echo {mode} > {p}dimmer_mode1"
+        line = line.replace(write, f"{{ {write}; {extra}echo 0 > {p}output1; }}")
+    return line
+
+
 class Server(asyncssh.SSHServer):
     def __init__(s, sw):
         s.sw = sw
@@ -97,7 +106,8 @@ class FakeSwitch:
                     s.undo -= 1
                     asyncio.get_running_loop().call_later(0.1, s.set, "output1", old)
                 sh.stdin.write(
-                    line.replace("/proc/power", str(s.dir / "power"))
+                    _mode_side_effects(line)
+                    .replace("/proc/power", str(s.dir / "power"))
                     .replace("/etc/", f"{s.dir}/etc/")
                     .encode()
                 )

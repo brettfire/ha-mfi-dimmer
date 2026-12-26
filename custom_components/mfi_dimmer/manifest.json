@@ -9,5 +9,5 @@
   "issue_tracker": "https://github.com/brettfire/ha-mfi-dimmer/issues",
   "loggers": ["asyncssh"],
   "requirements": ["asyncssh>=2.24.1"],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
